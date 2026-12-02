@@ -1,0 +1,12 @@
+;; bb.edn
+{:paths ["src"]
+ :tasks
+ {:requires ([babashka.http-client :as http] [babashka.fs :as fs])
+  fetch {:doc "bb fetch 3 -> inputs/03.txt"
+         :task (let [d (parse-long (first *command-line-args*))
+                     f (format "inputs/%02d.txt" d)]
+                 (fs/create-dirs "inputs")
+                 (when-not (fs/exists? f)
+                   (spit f (:body (http/get (format "https://adventofcode.com/2026/day/%d/input" d)
+                                            {:headers {"Cookie" (str "session=" (System/getenv "AOC_SESSION"))
+                                                       "User-Agent" (System/getenv "AOC_EMAIL")}})))))}}}
